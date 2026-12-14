@@ -1,0 +1,362 @@
+{
+  "entities": {
+    "Client": {
+      "title": "Client",
+      "description": "Müvekkil kayıt bilgileri (yalnızca yetkili avukat erişimine açıktır).",
+      "type": "object",
+      "properties": {
+        "fullName": {
+          "type": "string",
+          "description": "Müvekkil ad soyad veya şirket unvanı",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "clientCode": {
+          "type": "string",
+          "description": "Kurumsal müvekkil kodu",
+          "minLength": 3,
+          "maxLength": 40,
+          "pattern": "^[A-Z0-9\\-]+$"
+        },
+        "phone": {
+          "type": "string",
+          "description": "İletişim telefon numarası",
+          "minLength": 7,
+          "maxLength": 30
+        },
+        "email": {
+          "type": "string",
+          "description": "E-posta adresi",
+          "maxLength": 120
+        },
+        "clientType": {
+          "type": "string",
+          "description": "Müvekkil türü",
+          "enum": ["Bireysel", "Kurumsal"]
+        },
+        "notes": {
+          "type": "string",
+          "description": "Avukat özel notları",
+          "maxLength": 1000
+        },
+        "ownerUid": {
+          "type": "string",
+          "description": "Kaydı oluşturan avukat UID",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["fullName", "clientCode", "phone", "clientType", "ownerUid", "createdAt", "updatedAt"]
+    },
+    "CaseFile": {
+      "title": "CaseFile",
+      "description": "Büro içi tam dava dosyası ve süreç kaydı.",
+      "type": "object",
+      "properties": {
+        "trackingCode": {
+          "type": "string",
+          "description": "Müvekkil dosya takip kodu",
+          "minLength": 4,
+          "maxLength": 32,
+          "pattern": "^[A-Z0-9\\-]+$"
+        },
+        "clientId": {
+          "type": "string",
+          "description": "İlişkili müvekkil belge ID",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "clientName": {
+          "type": "string",
+          "description": "Müvekkil tam adı",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "clientInitials": {
+          "type": "string",
+          "description": "Kamuya açık ekranda gösterilen baş harfler",
+          "minLength": 2,
+          "maxLength": 20
+        },
+        "title": {
+          "type": "string",
+          "description": "Dosya konusu",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "practiceArea": {
+          "type": "string",
+          "description": "Çalışma alanı",
+          "enum": [
+            "Ceza Hukuku",
+            "Aile Hukuku",
+            "İş Hukuku",
+            "Miras Hukuku",
+            "Şirket Danışmanlığı",
+            "Gayrimenkul Hukuku"
+          ]
+        },
+        "courtName": {
+          "type": "string",
+          "description": "İlgili mahkeme veya merci",
+          "minLength": 2,
+          "maxLength": 160
+        },
+        "fileNumber": {
+          "type": "string",
+          "description": "Esas / dosya numarası",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "status": {
+          "type": "string",
+          "description": "Güncel hukuki aşama",
+          "enum": [
+            "Ön İnceleme",
+            "Dilekçe Aşaması",
+            "Duruşma Süreci",
+            "Bilirkişi / Delil",
+            "Karar Aşaması",
+            "Tamamlandı"
+          ]
+        },
+        "progressPercent": {
+          "type": "number",
+          "description": "Süreç ilerleme yüzdesi (0-100)"
+        },
+        "nextHearingDate": {
+          "type": "string",
+          "description": "Bir sonraki duruşma veya işlem tarihi",
+          "maxLength": 40
+        },
+        "summaryNote": {
+          "type": "string",
+          "description": "Müvekkile yansıtılan güncel aşama özeti",
+          "maxLength": 1500
+        },
+        "milestones": {
+          "type": "array",
+          "description": "Kronolojik süreç adımları (en fazla 12 kayıt)"
+        },
+        "ownerUid": {
+          "type": "string",
+          "description": "Kaydı yöneten avukat UID",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "trackingCode",
+        "clientId",
+        "clientName",
+        "clientInitials",
+        "title",
+        "practiceArea",
+        "courtName",
+        "fileNumber",
+        "status",
+        "progressPercent",
+        "summaryNote",
+        "milestones",
+        "ownerUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CaseTracker": {
+      "title": "CaseTracker",
+      "description": "Kişisel veri içermeyen, yalnızca takip koduyla tekil sorgulanabilen dava ilerleme özeti.",
+      "type": "object",
+      "properties": {
+        "trackingCode": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 32,
+          "pattern": "^[A-Z0-9\\-]+$"
+        },
+        "clientInitials": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 20
+        },
+        "title": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "practiceArea": {
+          "type": "string",
+          "enum": [
+            "Ceza Hukuku",
+            "Aile Hukuku",
+            "İş Hukuku",
+            "Miras Hukuku",
+            "Şirket Danışmanlığı",
+            "Gayrimenkul Hukuku"
+          ]
+        },
+        "courtName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 160
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "Ön İnceleme",
+            "Dilekçe Aşaması",
+            "Duruşma Süreci",
+            "Bilirkişi / Delil",
+            "Karar Aşaması",
+            "Tamamlandı"
+          ]
+        },
+        "progressPercent": {
+          "type": "number"
+        },
+        "nextHearingDate": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "summaryNote": {
+          "type": "string",
+          "maxLength": 1500
+        },
+        "milestones": {
+          "type": "array"
+        },
+        "ownerUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "trackingCode",
+        "clientInitials",
+        "title",
+        "practiceArea",
+        "courtName",
+        "status",
+        "progressPercent",
+        "summaryNote",
+        "milestones",
+        "ownerUid",
+        "updatedAt"
+      ]
+    },
+    "ConsultationRequest": {
+      "title": "ConsultationRequest",
+      "description": "Ziyaretçilerden gelen hukuki danışmanlık ve randevu talepleri.",
+      "type": "object",
+      "properties": {
+        "fullName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 7,
+          "maxLength": 30
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "practiceArea": {
+          "type": "string",
+          "enum": [
+            "Ceza Hukuku",
+            "Aile Hukuku",
+            "İş Hukuku",
+            "Miras Hukuku",
+            "Şirket Danışmanlığı",
+            "Gayrimenkul Hukuku"
+          ]
+        },
+        "message": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 1500
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Yeni", "İncelendi", "Randevu Planlandı", "Arşivlendi"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["fullName", "phone", "practiceArea", "message", "status", "createdAt", "updatedAt"]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Büro yetkili avukat kaydı.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "displayName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["email", "displayName", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/clients/{clientId}": {
+      "schema": { "$ref": "#/entities/Client" },
+      "description": "Müvekkil kayıtları (yalnızca yetkili avukat erişir)."
+    },
+    "/cases/{caseId}": {
+      "schema": { "$ref": "#/entities/CaseFile" },
+      "description": "Tam dava dosyaları (yalnızca yetkili avukat erişir)."
+    },
+    "/case_trackers/{trackingCode}": {
+      "schema": { "$ref": "#/entities/CaseTracker" },
+      "description": "Takip koduyla tekil sorgulanabilen, kişisel veri içermeyen dava durum özetleri."
+    },
+    "/consultations/{consultationId}": {
+      "schema": { "$ref": "#/entities/ConsultationRequest" },
+      "description": "Hukuki danışmanlık ve randevu talepleri."
+    },
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Yetkili avukat hesapları."
+    }
+  }
+}

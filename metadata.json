@@ -1,0 +1,6 @@
+{
+  "name": "Av. Eda Aldanmaz — EA Hukuk & Danışmanlık",
+  "description": "İzmir merkezli hukuk bürosu için kurumsal web sitesi, dijital müvekkil yönetimi ve dava takip sistemi.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

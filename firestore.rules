@@ -1,0 +1,274 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Reusable Security Primitives
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidTrackingCode(code) {
+      return code is string && code.size() >= 4 && code.size() <= 32 && code.matches('^[A-Z0-9\\-]+$');
+    }
+
+    function isAdmin() {
+      return isVerifiedUser()
+        && request.auth.token.firebase.sign_in_provider == 'google.com'
+        && request.auth.token.email == 'av.edaaldanmaz@gmail.com';
+    }
+
+    function isValidPracticeArea(area) {
+      return area in [
+        'Ceza Hukuku',
+        'Aile Hukuku',
+        'İş Hukuku',
+        'Miras Hukuku',
+        'Şirket Danışmanlığı',
+        'Gayrimenkul Hukuku'
+      ];
+    }
+
+    function isValidCaseStatus(st) {
+      return st in [
+        'Ön İnceleme',
+        'Dilekçe Aşaması',
+        'Duruşma Süreci',
+        'Bilirkişi / Delil',
+        'Karar Aşaması',
+        'Tamamlandı'
+      ];
+    }
+
+    function isValidConsultationStatus(st) {
+      return st in ['Yeni', 'İncelendi', 'Randevu Planlandı', 'Arşivlendi'];
+    }
+
+    function isValidMilestones(list) {
+      return list is list
+        && list.size() <= 12
+        && (list.size() == 0 || (list[0] is string && list[0].size() <= 240));
+    }
+
+    // Validation Blueprints
+    function isValidClient(data) {
+      return data.keys().hasAll([
+          'fullName', 'clientCode', 'phone', 'email', 'clientType',
+          'notes', 'ownerUid', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'fullName', 'clientCode', 'phone', 'email', 'clientType',
+          'notes', 'ownerUid', 'createdAt', 'updatedAt'
+        ])
+        && data.fullName is string && data.fullName.size() >= 2 && data.fullName.size() <= 120
+        && data.clientCode is string && data.clientCode.size() >= 3 && data.clientCode.size() <= 40 && data.clientCode.matches('^[A-Z0-9\\-]+$')
+        && data.phone is string && data.phone.size() >= 7 && data.phone.size() <= 30
+        && data.email is string && data.email.size() <= 120
+        && data.clientType in ['Bireysel', 'Kurumsal']
+        && data.notes is string && data.notes.size() <= 1000
+        && data.ownerUid is string && data.ownerUid == request.auth.uid && data.ownerUid.size() <= 128
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCase(data) {
+      return data.keys().hasAll([
+          'trackingCode', 'clientId', 'clientName', 'clientInitials', 'title',
+          'practiceArea', 'courtName', 'fileNumber', 'status', 'progressPercent',
+          'nextHearingDate', 'summaryNote', 'milestones', 'ownerUid', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'trackingCode', 'clientId', 'clientName', 'clientInitials', 'title',
+          'practiceArea', 'courtName', 'fileNumber', 'status', 'progressPercent',
+          'nextHearingDate', 'summaryNote', 'milestones', 'ownerUid', 'createdAt', 'updatedAt'
+        ])
+        && isValidTrackingCode(data.trackingCode)
+        && isValidId(data.clientId)
+        && data.clientName is string && data.clientName.size() >= 2 && data.clientName.size() <= 120
+        && data.clientInitials is string && data.clientInitials.size() >= 2 && data.clientInitials.size() <= 20
+        && data.title is string && data.title.size() >= 3 && data.title.size() <= 160
+        && isValidPracticeArea(data.practiceArea)
+        && data.courtName is string && data.courtName.size() >= 2 && data.courtName.size() <= 160
+        && data.fileNumber is string && data.fileNumber.size() >= 2 && data.fileNumber.size() <= 60
+        && isValidCaseStatus(data.status)
+        && data.progressPercent is number && data.progressPercent >= 0 && data.progressPercent <= 100
+        && data.nextHearingDate is string && data.nextHearingDate.size() <= 40
+        && data.summaryNote is string && data.summaryNote.size() <= 1500
+        && isValidMilestones(data.milestones)
+        && data.ownerUid is string && data.ownerUid == request.auth.uid && data.ownerUid.size() <= 128
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCaseTracker(data, trackerId) {
+      return data.keys().hasAll([
+          'trackingCode', 'clientInitials', 'title', 'practiceArea', 'courtName',
+          'status', 'progressPercent', 'nextHearingDate', 'summaryNote',
+          'milestones', 'ownerUid', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'trackingCode', 'clientInitials', 'title', 'practiceArea', 'courtName',
+          'status', 'progressPercent', 'nextHearingDate', 'summaryNote',
+          'milestones', 'ownerUid', 'updatedAt'
+        ])
+        && isValidTrackingCode(data.trackingCode)
+        && data.trackingCode == trackerId
+        && data.clientInitials is string && data.clientInitials.size() >= 2 && data.clientInitials.size() <= 20
+        && data.title is string && data.title.size() >= 3 && data.title.size() <= 160
+        && isValidPracticeArea(data.practiceArea)
+        && data.courtName is string && data.courtName.size() >= 2 && data.courtName.size() <= 160
+        && isValidCaseStatus(data.status)
+        && data.progressPercent is number && data.progressPercent >= 0 && data.progressPercent <= 100
+        && data.nextHearingDate is string && data.nextHearingDate.size() <= 40
+        && data.summaryNote is string && data.summaryNote.size() <= 1500
+        && isValidMilestones(data.milestones)
+        && data.ownerUid is string && data.ownerUid == request.auth.uid && data.ownerUid.size() <= 128
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidConsultation(data) {
+      return data.keys().hasAll([
+          'fullName', 'phone', 'email', 'practiceArea', 'message',
+          'status', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'fullName', 'phone', 'email', 'practiceArea', 'message',
+          'status', 'createdAt', 'updatedAt'
+        ])
+        && data.fullName is string && data.fullName.size() >= 2 && data.fullName.size() <= 120
+        && data.phone is string && data.phone.size() >= 7 && data.phone.size() <= 30
+        && data.email is string && data.email.size() <= 120
+        && isValidPracticeArea(data.practiceArea)
+        && data.message is string && data.message.size() >= 10 && data.message.size() <= 1500
+        && isValidConsultationStatus(data.status)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAdmin(data) {
+      return data.keys().hasAll(['email', 'displayName', 'createdAt'])
+        && data.keys().hasOnly(['email', 'displayName', 'createdAt'])
+        && data.email is string && data.email.size() <= 120
+        && data.displayName is string && data.displayName.size() <= 120
+        && data.createdAt is timestamp;
+    }
+
+    // Collection: /clients/{clientId}
+    match /clients/{clientId} {
+      allow get: if isValidId(clientId) && isAdmin() && existing().ownerUid == request.auth.uid;
+      allow list: if isAdmin() && existing().ownerUid == request.auth.uid;
+      allow create: if isValidId(clientId)
+        && isAdmin()
+        && isValidClient(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(clientId)
+        && isAdmin()
+        && isValidClient(incoming())
+        && existing().ownerUid == request.auth.uid
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().clientCode == existing().clientCode
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'fullName', 'phone', 'email', 'clientType', 'notes', 'updatedAt'
+        ]);
+      allow delete: if isValidId(clientId) && isAdmin() && existing().ownerUid == request.auth.uid;
+    }
+
+    // Collection: /cases/{caseId}
+    match /cases/{caseId} {
+      allow get: if isValidId(caseId) && isAdmin() && existing().ownerUid == request.auth.uid;
+      allow list: if isAdmin() && existing().ownerUid == request.auth.uid;
+      allow create: if isValidId(caseId)
+        && isAdmin()
+        && isValidCase(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && exists(/databases/$(database)/documents/clients/$(incoming().clientId));
+      allow update: if isValidId(caseId)
+        && isAdmin()
+        && isValidCase(incoming())
+        && existing().ownerUid == request.auth.uid
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().clientId == existing().clientId
+        && incoming().trackingCode == existing().trackingCode
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'status', 'progressPercent', 'nextHearingDate', 'summaryNote',
+          'milestones', 'courtName', 'fileNumber', 'updatedAt'
+        ]);
+      allow delete: if isValidId(caseId) && isAdmin() && existing().ownerUid == request.auth.uid;
+    }
+
+    // Collection: /case_trackers/{trackingCode}
+    // PII-free single-document lookup by exact trackingCode; list restricted strictly to admin
+    match /case_trackers/{trackingCode} {
+      allow get: if isValidTrackingCode(trackingCode);
+      allow list: if isAdmin() && existing().ownerUid == request.auth.uid;
+      allow create: if isValidTrackingCode(trackingCode)
+        && isAdmin()
+        && isValidCaseTracker(incoming(), trackingCode)
+        && incoming().updatedAt == request.time;
+      allow update: if isValidTrackingCode(trackingCode)
+        && isAdmin()
+        && isValidCaseTracker(incoming(), trackingCode)
+        && existing().ownerUid == request.auth.uid
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().trackingCode == existing().trackingCode
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'status', 'progressPercent', 'nextHearingDate', 'summaryNote',
+          'milestones', 'courtName', 'updatedAt'
+        ]);
+      allow delete: if isValidTrackingCode(trackingCode) && isAdmin() && existing().ownerUid == request.auth.uid;
+    }
+
+    // Collection: /consultations/{consultationId}
+    match /consultations/{consultationId} {
+      allow get: if isValidId(consultationId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(consultationId)
+        && isValidConsultation(incoming())
+        && incoming().status == 'Yeni'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(consultationId)
+        && isAdmin()
+        && isValidConsultation(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
+      allow delete: if isValidId(consultationId) && isAdmin();
+    }
+
+    // Collection: /admins/{userId} - locked down; sole admin is strictly enforced via verified Google identity
+    match /admins/{userId} {
+      allow get: if isValidId(userId) && isAdmin();
+      allow list: if false;
+      allow create, update, delete: if false;
+    }
+  }
+}
