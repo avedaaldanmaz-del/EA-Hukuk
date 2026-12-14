@@ -51,6 +51,41 @@ export const FAQ_ITEMS: FaqItem[] = [
       'Kira tespit ve tahliye uyuşmazlıklarında dava öncesinde zorunlu arabuluculuk süreci uygulanır. Tapu iptal, tescil ve ortaklığın giderilmesi davalarında ise güncel tapu kayıtları, imar durumu ve sözleşme belgeleri incelenerek usulüne uygun dava stratejisi oluşturulur.',
   },
   {
+    category: 'İcra Hukuku',
+    question:
+      'İlamlı ve ilamsız icra takibi ile borca itiraz süreçleri nasıl yürütülür?',
+    answer:
+      'İcra takibi alacaklı veya borçlu vekilliğinde yasal sürelerin eksiksiz izlenmesini gerektirir. Ödeme emrinin tebliğinden itibaren ilamsız takiplerde kural olarak yedi gün içinde itiraz hakkı kullanılmakta; alacak takibinde ise haciz, muhafaza ve itirazın iptali davaları aşama aşama takip edilmektedir.',
+  },
+  {
+    category: 'İdare & Memur Hukuku',
+    question:
+      'Devlet memurları disiplin cezası, atama veya görevden uzaklaştırma işlemlerine nasıl itiraz edebilir?',
+    answer:
+      '657 sayılı Devlet Memurları Kanunu kapsamında tesis edilen disiplin cezaları, naklen atama, sicil veya güvenlik soruşturması kaynaklı idari işlemlere karşı tebliğ tarihinden itibaren idari itiraz ve altmış günlük hak düşürücü süre içinde İdare Mahkemesinde yürütmenin durdurulması istemli iptal davası açılabilir.',
+  },
+  {
+    category: 'Trafik İdari Para Cezası',
+    question:
+      'İzmir’de trafik idari para cezasına itiraz süresi ve başvuru süreci nasıldır?',
+    answer:
+      'Trafik idari para cezası tutanaklarına karşı cezanın tebliğinden itibaren on beş gün içinde yetkili Sulh Ceza Hakimliğine gerekçeli itiraz dilekçesi ve kamera, radar veya ruhsat gibi deliller sunularak başvuru yapılabilir; ehliyete el koyma ve ceza puanı işlemlerinde de idari yargı veya hakimlik yolları değerlendirilir.',
+  },
+  {
+    category: 'Bölgeler & Danışma',
+    question:
+      'Bayraklı, Karşıyaka, Menemen, Foça ve Çiğli bölgelerinde avukata nasıl danışabilirim?',
+    answer:
+      'Adalet Mahallesi Bayraklı’da bulunan büromuz; Karşıyaka, Menemen, Foça, Çiğli ve tüm İzmir genelinde yüz yüze veya çevrim içi hukuki danışmanlık hizmeti sunmaktadır. Sayfadaki danışmanlık talep formunu doldurarak ya da telefon ve WhatsApp hattımız üzerinden avukata danışmak istediğiniz konuyu iletebilirsiniz.',
+  },
+  {
+    category: 'Ücretlendirme Esasları',
+    question:
+      'Hukuki danışmanlık ve dava vekalet ücretleri nasıl belirlenir?',
+    answer:
+      'Avukatlık danışmanlık ve dava vekalet ücretleri, Türkiye Barolar Birliği Avukatlık Asgari Ücret Tarifesi (AAÜT) alt sınırından az olmamak üzere İzmir Barosu tavsiye niteliğindeki ücret tarifesi, uyuşmazlığın niteliği ve harcanacak hukuki emek doğrultusunda ön görüşme sırasında şeffaf biçimde belirlenir.',
+  },
+  {
     category: 'Dijital Dava Takibi',
     question:
       'Dava dosyamın güncel aşamasını çevrim içi nasıl takip edebilirim?',

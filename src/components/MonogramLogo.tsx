@@ -1,20 +1,44 @@
-import React from 'react';
+import React, { useState } from 'react';
 
 interface MonogramLogoProps {
   variant?: 'navy' | 'light';
   size?: 'sm' | 'md' | 'lg';
 }
 
+const BRAND_LOGO_PATH = '/assets/aistudio/logo-horizontal-light_75d329ec.png';
+
 export const MonogramLogo: React.FC<MonogramLogoProps> = ({
   variant = 'navy',
   size = 'md',
 }) => {
+  const [imgFailed, setImgFailed] = useState(false);
+
   const dimensions =
-    size === 'sm' ? 'w-9 h-9' : size === 'lg' ? 'w-14 h-14' : 'w-10 h-10';
+    size === 'sm' ? 'w-10 h-10' : size === 'lg' ? 'w-14 h-14' : 'w-12 h-12';
 
   const outerStroke = variant === 'navy' ? '#0B192C' : '#E2E8F0';
   const innerFill = variant === 'navy' ? '#0B192C' : '#FFFFFF';
   const accentStroke = variant === 'navy' ? '#64748B' : '#94A3B8';
+
+  if (!imgFailed) {
+    return (
+      <span
+        className={`${dimensions} shrink-0 inline-flex items-center justify-center rounded-md bg-white overflow-hidden p-0.5 ${
+          variant === 'light'
+            ? 'border border-[#1E3A5F]'
+            : 'border border-[#E2E6EC]'
+        }`}
+      >
+        <img
+          src={BRAND_LOGO_PATH}
+          alt="EA Hukuk & Danışmanlık Logosu"
+          referrerPolicy="no-referrer"
+          onError={() => setImgFailed(true)}
+          className="w-full h-full object-contain"
+        />
+      </span>
+    );
+  }
 
   return (
     <svg
@@ -46,7 +70,6 @@ export const MonogramLogo: React.FC<MonogramLogoProps> = ({
         strokeOpacity="0.55"
       />
       {/* Interlocking geometric E and A monogram */}
-      {/* Letter E */}
       <path
         d="M17 20H30.5M17 20V44M17 32H28M17 44H30.5"
         stroke={innerFill}
@@ -54,7 +77,6 @@ export const MonogramLogo: React.FC<MonogramLogoProps> = ({
         strokeLinecap="square"
         strokeLinejoin="miter"
       />
-      {/* Central precision hairline */}
       <line
         x1="33.5"
         y1="17"
@@ -64,7 +86,6 @@ export const MonogramLogo: React.FC<MonogramLogoProps> = ({
         strokeWidth="1"
         strokeOpacity="0.65"
       />
-      {/* Letter A */}
       <path
         d="M36.5 44L43 20L49.5 44M38.7 36.5H47.3"
         stroke={innerFill}

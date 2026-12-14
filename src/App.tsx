@@ -518,9 +518,12 @@ export default function App() {
                   <div className="flex items-start gap-3.5">
                     <MapPin className="w-4 h-4 text-[#0B192C] shrink-0 mt-1" />
                     <div>
-                      <p className="font-medium text-[#0B192C]">Büro Adresi</p>
+                      <p className="font-medium text-[#0B192C]">Büro Adresi &amp; Hizmet Bölgesi</p>
                       <p className="text-[#475569] mt-0.5">
                         Adalet Mahallesi, İzmir Adliyesi Çevresi · Bayraklı / İzmir
+                      </p>
+                      <p className="text-xs text-[#64748B] mt-1">
+                        Bayraklı, Karşıyaka, Menemen, Foça, Çiğli ve tüm İzmir adliyelerinde dava takibi ve hukuki danışmanlık.
                       </p>
                     </div>
                   </div>
